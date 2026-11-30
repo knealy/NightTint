@@ -13,3 +13,9 @@ Lightweight native macOS menu bar app for Apple Silicon that controls display br
 - **⌃⌥⌘↑ / ⌃⌥⌘↓** — Increase / decrease brightness by 10%
 - **⌃⌥⌘P** — Cycle presets (`Mild`, `Deep`, `Cave`)
 - **⌥ Option + Click** a preset button — Save current slider values to that slot
+
+## Uninstall
+
+```bash
+./uninstall.sh
+```
