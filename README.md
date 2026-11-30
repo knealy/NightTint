@@ -19,3 +19,10 @@ Lightweight native macOS menu bar app for Apple Silicon that controls display br
 ```bash
 ./uninstall.sh
 ```
+
+## Install via Homebrew
+
+```bash
+brew install --formula https://githubusercontent.com
+brew services start nighttint
+```
