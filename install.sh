@@ -20,7 +20,10 @@ cat << 'PLIST_EOF' > "$CONTENTS/Info.plist"
 </dict></plist>
 PLIST_EOF
 
-swiftc -O -parse-as-library -target arm64-apple-macos14.0 App.swift -o "$CONTENTS/MacOS/NightTint"
+swiftc -O -parse-as-library -target arm64-apple-macos13.0 App.swift -o NightTint-arm64
+swiftc -O -parse-as-library -target x86_64-apple-macos13.0 App.swift -o NightTint-x86_64
+lipo -create -output "$CONTENTS/MacOS/NightTint" NightTint-arm64 NightTint-x86_64
+rm -f NightTint-arm64 NightTint-x86_64
 
 cat << AGENT_EOF > "$PLIST"
 <?xml version="1.0" encoding="UTF-8"?>
@@ -33,4 +36,4 @@ cat << AGENT_EOF > "$PLIST"
 AGENT_EOF
 
 launchctl load "$PLIST"
-echo "NightTint installed with custom icon!"
+echo "NightTint Universal (Apple Silicon + Intel) installed!"
