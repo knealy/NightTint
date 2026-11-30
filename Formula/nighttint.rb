@@ -2,7 +2,7 @@ class Nighttint < Formula
   desc "Lightweight macOS menu bar gamma LUT dimmer and red-tint tool"
   homepage "https://github.com"
   url ""
-  sha256 ""
+  sha256 "55217ad751377ed911207d5abbbd1779eeb9ff24aabe47c605ee70e37bcbdbe4"
   license "MIT"
 
   depends_on :macos
