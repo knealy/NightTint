@@ -2,7 +2,7 @@ class Nighttint < Formula
   desc "Universal macOS menu bar gamma LUT and HDR overlay dimmer/red-tint tool"
   homepage "https://github.com"
   url "https://github.com"
-  sha256 "1d6170c93df99b0739773c0ff48cb976972309b453b5a13a1a6ba48fc121cedd"
+  sha256 "38ea8a460805e869db6da42c1bdae47700b3a575512fd9e7047ef1691fe077cf"
   license "MIT"
 
   depends_on :macos
