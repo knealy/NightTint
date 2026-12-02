@@ -1,39 +1,32 @@
 #!/bin/bash
 set -e
-
-CONTENTS="$HOME/Applications/NightTint.app/Contents"
+APP_DIR="$HOME/Applications"
+CONTENTS="$APP_DIR/NightTint.app/Contents"
 PLIST="$HOME/Library/LaunchAgents/com.local.nighttint.plist"
-
+REPO="knealy/NightTint"
 launchctl unload "$PLIST" 2>/dev/null || true
-mkdir -p "$CONTENTS/MacOS" "$CONTENTS/Resources" "$HOME/Library/LaunchAgents"
-cp AppIcon.icns "$CONTENTS/Resources/AppIcon.icns"
-
-cat << 'PLIST_EOF' > "$CONTENTS/Info.plist"
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">
-<plist version="1.0"><dict>
-    <key>CFBundleExecutable</key><string>NightTint</string>
-    <key>CFBundleIconFile</key><string>AppIcon</string>
-    <key>CFBundleIdentifier</key><string>com.local.nighttint</string>
-    <key>CFBundleName</key><string>NightTint</string>
-    <key>LSUIElement</key><true/>
-</dict></plist>
-PLIST_EOF
-
-swiftc -O -parse-as-library -target arm64-apple-macos13.0 App.swift -o NightTint-arm64
-swiftc -O -parse-as-library -target x86_64-apple-macos13.0 App.swift -o NightTint-x86_64
-lipo -create -output "$CONTENTS/MacOS/NightTint" NightTint-arm64 NightTint-x86_64
-rm -f NightTint-arm64 NightTint-x86_64
-
-cat << AGENT_EOF > "$PLIST"
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">
-<plist version="1.0"><dict>
-    <key>Label</key><string>com.local.nighttint</string>
-    <key>ProgramArguments</key><array><string>$CONTENTS/MacOS/NightTint</string></array>
-    <key>RunAtLoad</key><true/>
-</dict></plist>
-AGENT_EOF
-
+mkdir -p "$APP_DIR" "$HOME/Library/LaunchAgents"
+TMP_DIR=$(mktemp -d)
+ZIP_URL=$(curl -sL "https://github.com" | grep -o ""browser_download_url": *"[^"]*NightTint-macOS-Universal.zip"" | head -n 1 | cut -d""" -f4)
+if [ -n "$ZIP_URL" ] && curl -fsSL "$ZIP_URL" -o "$TMP_DIR/NightTint.zip"; then
+    rm -rf "$APP_DIR/NightTint.app" && unzip -q "$TMP_DIR/NightTint.zip" -d "$APP_DIR"
+elif command -v gh >/dev/null 2>&1 && gh release download --repo "$REPO" -p "NightTint-macOS-Universal.zip" -D "$TMP_DIR" 2>/dev/null; then
+    rm -rf "$APP_DIR/NightTint.app" && unzip -q "$TMP_DIR/NightTint-macOS-Universal.zip" -d "$APP_DIR"
+else
+    mkdir -p "$CONTENTS/MacOS" "$CONTENTS/Resources"
+    cp AppIcon.icns "$CONTENTS/Resources/AppIcon.icns"
+    defaults write "$CONTENTS/Info" CFBundleExecutable -string "NightTint"
+    defaults write "$CONTENTS/Info" CFBundleIconFile -string "AppIcon"
+    defaults write "$CONTENTS/Info" CFBundleIdentifier -string "com.local.nighttint"
+    defaults write "$CONTENTS/Info" CFBundleName -string "NightTint"
+    defaults write "$CONTENTS/Info" LSUIElement -bool true
+    swiftc -O -parse-as-library App.swift -o "$CONTENTS/MacOS/NightTint"
+fi
+rm -rf "$TMP_DIR"
+xattr -cr "$APP_DIR/NightTint.app"
+codesign --force --deep --sign - "$APP_DIR/NightTint.app"
+defaults write "${PLIST%.plist}" Label -string "com.local.nighttint"
+defaults write "${PLIST%.plist}" ProgramArguments -array "$CONTENTS/MacOS/NightTint"
+defaults write "${PLIST%.plist}" RunAtLoad -bool true
 launchctl load "$PLIST"
-echo "NightTint Universal (Apple Silicon + Intel) installed!"
+echo "NightTint installed and running!"
